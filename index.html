@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>蓝鲸数据登录界面</title>
+  <style>
+    :root {
+      --bg-top: #eef5ff;
+      --bg-bottom: #dfeefe;
+      --panel: rgba(255, 255, 255, 0.94);
+      --panel-border: rgba(110, 156, 219, 0.18);
+      --title: #1b3d6b;
+      --text: #35506f;
+      --muted: #6f88a5;
+      --primary: #2d79d8;
+      --primary-strong: #165fbe;
+      --primary-soft: rgba(45, 121, 216, 0.14);
+      --danger: #c54b4b;
+      --shadow: 0 32px 90px rgba(45, 96, 168, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.9), transparent 24%),
+        radial-gradient(circle at 84% 12%, rgba(132, 184, 255, 0.24), transparent 22%),
+        linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .card {
+      width: min(100%, 460px);
+      padding: 38px 34px 34px;
+      border: 1px solid var(--panel-border);
+      border-radius: 28px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #5da9ff, #2f78d7);
+      box-shadow: 0 14px 30px rgba(47, 120, 215, 0.26);
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .logo::before,
+    .logo::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .logo::before {
+      width: 28px;
+      height: 8px;
+      left: 14px;
+      top: 16px;
+      transform: rotate(-34deg);
+    }
+
+    .logo::after {
+      width: 24px;
+      height: 8px;
+      left: 18px;
+      top: 28px;
+      transform: rotate(34deg);
+    }
+
+    .brand-copy strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 18px;
+      color: var(--title);
+      letter-spacing: 0.02em;
+    }
+
+    .brand-copy span {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    h1 {
+      margin: 0 0 28px;
+      font-size: 32px;
+      line-height: 1.2;
+      color: var(--title);
+      letter-spacing: 0.01em;
+    }
+
+    form {
+      display: grid;
+      gap: 18px;
+    }
+
+    .field {
+      display: grid;
+      gap: 10px;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--title);
+    }
+
+    input {
+      width: 100%;
+      padding: 15px 16px;
+      border: 1px solid rgba(92, 132, 180, 0.24);
+      border-radius: 16px;
+      font-size: 15px;
+      color: var(--text);
+      background: #f8fbff;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    input::placeholder {
+      color: #91a6bf;
+    }
+
+    input:focus {
+      border-color: rgba(45, 121, 216, 0.62);
+      box-shadow: 0 0 0 4px var(--primary-soft);
+      background: #ffffff;
+    }
+
+    button {
+      margin-top: 6px;
+      border: 0;
+      border-radius: 16px;
+      padding: 15px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+      box-shadow: 0 16px 34px rgba(31, 103, 197, 0.24);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.74;
+      cursor: wait;
+      transform: none;
+    }
+
+    .status {
+      min-height: 24px;
+      margin-top: 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .status.success {
+      color: var(--primary-strong);
+    }
+
+    @media (max-width: 520px) {
+      .card {
+        padding: 30px 22px 24px;
+        border-radius: 22px;
+      }
+
+      .brand {
+        gap: 12px;
+      }
+
+      .logo {
+        width: 50px;
+        height: 50px;
+      }
+
+      h1 {
+        margin-bottom: 24px;
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand" aria-hidden="true">
+      <div class="logo"></div>
+      <div class="brand-copy">
+        <strong>蓝鲸数据</strong>
+        <span>BLUEWHALE DATA PLATFORM</span>
+      </div>
+    </div>
+
+    <h1>蓝鲸数据登录界面</h1>
+
+    <form id="gate-form">
+      <div class="field">
+        <label for="username">用户名</label>
+        <input id="username" name="username" type="text" placeholder="请输入用户名" autocomplete="username" required>
+      </div>
+
+      <div class="field">
+        <label for="password">密码</label>
+        <input id="password" name="password" type="password" placeholder="请输入密码" autocomplete="current-password" required>
+      </div>
+
+      <button id="submit-button" type="submit">登录</button>
+    </form>
+
+    <div id="status" class="status" aria-live="polite"></div>
+  </main>
+
+  <script>
+    const CONFIG = {
+      redirectUrl: "https://wx.lingdongsz.com/wechat/views/billboard.html?openid=oskan5vJZGb-9zolAxobinspkJa4&t=1785307633163",
+      users: [
+        {
+          username: "test",
+          passwordHash: "e0269760a749fc074507fa6bcce956e6902038e458d7ba7a587dfd46b161996f"
+        },
+        {
+          username: "demo",
+          passwordHash: "e0269760a749fc074507fa6bcce956e6902038e458d7ba7a587dfd46b161996f"
+        },
+        {
+          username: "曹厚智",
+          passwordHash: "47ab078d523994580af68f6ecb8f6889daf6f87e167a325ec445587fc66958f0"
+        },
+        {
+          username: "徐静",
+          passwordHash: "5155d70569a309379844c1b8dce5953c13b238863b43f16aae56e381afc0953e"
+        },
+        {
+          username: "饶江天",
+          passwordHash: "fa593edd8902b606b56f8a1bb630f3ca466eadbc9f715fff08af16d045a20dff"
+        },
+        {
+          username: "潘慧芬",
+          passwordHash: "286cad8226ff1aa227425b64900fd47c6fad0bf4c2d963af3655260b48624f87"
+        },
+        {
+          username: "杨贝尔",
+          passwordHash: "8810f6ca4cad1c10ed1b3e2c9e7419f5a1b963b7a5997457cee95b0a97814bdd"
+        },
+        {
+          username: "陈晓紫",
+          passwordHash: "2e01628f2c4d9691b9fea32ab25924d4e5303dee6a01bc5dedba529771de3419"
+        },
+        {
+          username: "林悦",
+          passwordHash: "e59b06830ddd7f0866a46bb1fa9c02ba761517ca591db0e0c81a710ded2a3609"
+        },
+        {
+          username: "周琦添",
+          passwordHash: "0afec530ad8fb4ec31eadcfdec540c93d9a52c9a7fe8bb13b2427e34bffb4746"
+        },
+        {
+          username: "谢剑润",
+          passwordHash: "cd8e25987bf8fc5ec56f92ad9bebe2126f3692b25366902643798acf44eff8f6"
+        }
+      ],
+      // 密码填写为 SHA-256 哈希值，使用在线工具生成，例如：https://emn178.github.io/online-tools/sha256.html
+      redirectDelayMs: 600,
+      storageKey: "redirect-gate-authorized"
+    };
+
+    const form = document.getElementById("gate-form");
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    const status = document.getElementById("status");
+    const submitButton = document.getElementById("submit-button");
+
+    if (!CONFIG.redirectUrl || !Array.isArray(CONFIG.users) || CONFIG.users.length === 0) {
+      showStatus("页面配置不完整。", "error");
+      submitButton.disabled = true;
+    }
+
+    restoreAuthorizedUser();
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value.trim();
+
+      if (!username || !password) {
+        showStatus("请输入用户名和密码。", "error");
+        return;
+      }
+
+      setBusy(true);
+      showStatus("正在验证...");
+
+      try {
+        const passwordHash = await sha256(password);
+        const matchedUser = findUser(username, passwordHash);
+
+        if (matchedUser) {
+          saveAuthorizedUser(matchedUser);
+          showStatus("验证成功，正在跳转...", "success");
+          window.setTimeout(goToTarget, CONFIG.redirectDelayMs);
+          return;
+        }
+
+        showStatus("用户名或密码错误。", "error");
+      } catch (error) {
+        console.error(error);
+        showStatus("验证失败，请稍后再试。", "error");
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    function setBusy(isBusy) {
+      submitButton.disabled = isBusy;
+      submitButton.textContent = isBusy ? "验证中..." : "登录";
+    }
+
+    function showStatus(message, type = "") {
+      status.textContent = message;
+      status.className = `status ${type}`.trim();
+    }
+
+    function findUser(username, passwordHash) {
+      return CONFIG.users.find((user) => {
+        return user.username === username && user.passwordHash.toLowerCase() === passwordHash;
+      });
+    }
+
+    function buildUserVersion(user) {
+      return `${user.username}:${user.passwordHash.toLowerCase()}`;
+    }
+
+    function saveAuthorizedUser(user) {
+      const payload = {
+        username: user.username,
+        version: buildUserVersion(user)
+      };
+      localStorage.setItem(CONFIG.storageKey, JSON.stringify(payload));
+    }
+
+    function restoreAuthorizedUser() {
+      const rawValue = localStorage.getItem(CONFIG.storageKey);
+      if (!rawValue) {
+        return;
+      }
+
+      try {
+        const saved = JSON.parse(rawValue);
+        if (!saved || !saved.username || !saved.version) {
+          clearAuthorizedUser();
+          return;
+        }
+
+        const existingUser = CONFIG.users.find((user) => user.username === saved.username);
+        if (!existingUser) {
+          clearAuthorizedUser();
+          return;
+        }
+
+        if (saved.version !== buildUserVersion(existingUser)) {
+          clearAuthorizedUser();
+          return;
+        }
+
+        goToTarget();
+      } catch (error) {
+        clearAuthorizedUser();
+      }
+    }
+
+    function clearAuthorizedUser() {
+      localStorage.removeItem(CONFIG.storageKey);
+    }
+
+    function goToTarget() {
+      window.location.replace(CONFIG.redirectUrl);
+    }
+
+    async function sha256(text) {
+      const bytes = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", bytes);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map((byte) => byte.toString(16).padStart(2, "0")).join("");
+    }
+  </script>
+</body>
+</html>
